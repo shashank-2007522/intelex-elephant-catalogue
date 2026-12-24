@@ -1,6 +1,6 @@
-
 import sqlite3
 from datetime import date
+from contextlib import closing
 
 DATABASE = "elephant_catalogue.db"
 
@@ -12,7 +12,7 @@ RECORD_TYPES = ("SIMULATED DATA", "AUTHORISED DATA")
 
 
 def create_catalogue():
-    with sqlite3.connect(DATABASE) as connection:
+    with closing(sqlite3.connect(DATABASE)) as connection, connection:
         connection.execute("""
             CREATE TABLE IF NOT EXISTS elephants (
                 elephant_id TEXT PRIMARY KEY,
@@ -57,8 +57,7 @@ def add_elephant(record):
     values = [record[field] for field in fields]
     values[10] = ",".join(record["sighting_dates"])
 
-    with sqlite3.connect(DATABASE) as connection:
-        connection.execute(
+    with closing(sqlite3.connect(DATABASE)) as connection, connection:        connection.execute(
             f"INSERT INTO elephants ({','.join(fields)}) "
             f"VALUES ({','.join('?' for _ in fields)})",
             values
@@ -66,7 +65,7 @@ def add_elephant(record):
 
 
 def get_elephant(elephant_id):
-    with sqlite3.connect(DATABASE) as connection:
+    with closing(sqlite3.connect(DATABASE)) as connection, connection:
         connection.row_factory = sqlite3.Row
         result = connection.execute(
             "SELECT * FROM elephants WHERE elephant_id = ?",
